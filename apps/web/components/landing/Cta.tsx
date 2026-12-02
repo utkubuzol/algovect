@@ -2,7 +2,7 @@
 import { useEffect, useRef } from "react";
 import { useHasMouse, usePrefersReducedMotion } from "@/components/hooks";
 
-// Anchor styled as a Kestrel button. Primary variant is magnetic: within a
+// Anchor styled as an Algovect button. Primary variant is magnetic: within a
 // 60px radius it eases up to 6px toward the cursor. Transform only, rAF-driven.
 export function Cta({
   href,

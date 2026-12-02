@@ -89,21 +89,21 @@ export function TheStrike({ data }: { data: LandingData }) {
   return (
     <section className="k-section" aria-labelledby="strike-h">
       <Reveal>
-        <p className="k-eyebrow">02 / The strike</p>
-        <h2 className="k-h2" id="strike-h">One move. Bounded before it is placed.</h2>
+        <p className="k-eyebrow">02 / The bound</p>
+        <h2 className="k-h2" id="strike-h">Every order is sized before it is sent.</h2>
       </Reveal>
       <div className="k-grid-2">
         <Reveal delay={80}>
           <p className="k-body">
-            When volatility is rich, Kestrel sells a defined-risk structure sized
-            to the regime — a cash-secured put in a bullish or neutral tape, a
-            call credit spread in a bearish or neutral one, a covered call when
-            the account already holds the shares.
+            When a signal survives, the risk engine sizes it against your
+            account: a cap per position, a cap on total exposure, and a daily
+            loss limit that stops all new risk for the day. No language model
+            sits on this path — the rules are code, and they are tested.
           </p>
           <p className="k-body">
             <strong>Maximum loss is known at entry</strong>, not discovered
-            afterwards. Time runs, and the agent is paid to hold the other side
-            of it.
+            afterwards. US equities and crypto, on paper, through the same
+            engine.
           </p>
           <p className="k-caption" style={{ marginTop: 20 }}>
             The floor is the point. Loss is capped before the order is sent.

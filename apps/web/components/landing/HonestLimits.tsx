@@ -2,10 +2,10 @@
 import { Reveal } from "@/components/Reveal";
 
 const LIMITS = [
-  "IV rank starts as a proxy. A true IV rank needs about a year of daily implied-volatility history per name and tenor; the agent bootstraps local history from day one and labels every signal until roughly twenty sessions have accumulated.",
-  "Paper fills do not model real market impact. A live book would move against a real order in ways this environment does not simulate.",
-  "Options quotes come from the indicative feed, not OPRA. Quote quality is lower than a paying subscription would provide.",
-  "Everything shown is paper trading in a simulated account. It is not investment advice and it is not a track record.",
+  "Paper only. Algovect does not place orders in live accounts during the beta; paper fills do not model real market impact.",
+  "Reconciliation assumes the account trades only through Algovect. Manual trades show up as mismatches, on purpose.",
+  "Language models may draft a strategy or answer questions about your journal. They never place an order or change a risk limit.",
+  "Nothing here is investment advice, a signal service, or a track record you can buy. You write the rules; the software enforces them.",
 ];
 
 export function HonestLimits() {
@@ -19,8 +19,8 @@ export function HonestLimits() {
           ))}
         </ul>
         <p className="k-limits__note">
-          Live figures are on the dashboard; this page is refreshed manually from
-          the agent&rsquo;s journal.
+          Live figures are on your dashboard. This page shows a showcase paper
+          account&rsquo;s journal when one is connected.
         </p>
       </Reveal>
     </section>

@@ -22,9 +22,13 @@ const AXIS = "#7D8A9C";
 export default function DashboardPage() {
   const [pnl, setPnl] = useState<any>(null);
   const [err, setErr] = useState<string | null>(null);
+  const [recs, setRecs] = useState<any[]>([]);
+  const [risk, setRisk] = useState<any>(null);
 
   useEffect(() => {
     apiGet("/api/pnl").then(setPnl).catch((e) => setErr(String(e)));
+    apiGet("/api/risk/reconciliations").then((d) => setRecs(d.reconciliations || [])).catch(() => {});
+    apiGet("/api/risk").then(setRisk).catch(() => {});
   }, []);
 
   if (err)
@@ -42,7 +46,6 @@ export default function DashboardPage() {
     ts: new Date(c.ts).toLocaleDateString(),
     equity: c.equity,
   }));
-  const pj = pnl.premium_journal || {};
 
   return (
     <div className="space-y-6">
@@ -91,21 +94,45 @@ export default function DashboardPage() {
 
       <div className="grid md:grid-cols-2 gap-3">
         <Reveal delay={60}>
-          <Card title="Premium-selling execution">
-            <dl className="text-sm grid grid-cols-2 gap-y-1">
-              <dt className="text-muted">Fills logged</dt>
-              <dd>{pj.n_fills ?? 0}</dd>
-              <dt className="text-muted">Filled</dt>
-              <dd>{pj.n_filled ?? 0}</dd>
-              <dt className="text-muted">Rejected</dt>
-              <dd>{pj.n_rejected ?? 0}</dd>
-              <dt className="text-muted">Credit given up / contract</dt>
-              <dd>{money(pj.credit_given_up_per_contract)}</dd>
-              <dt className="text-muted">Avg slippage</dt>
-              <dd>{pj.avg_slippage_bps != null ? `${pj.avg_slippage_bps} bps` : "—"}</dd>
-              <dt className="text-muted">Worst slippage</dt>
-              <dd>{pj.worst_slippage_bps != null ? `${pj.worst_slippage_bps} bps` : "—"}</dd>
-            </dl>
+          <Card
+            title="Broker reconciliation"
+            right={
+              risk && (
+                <a href="/risk" className={`text-[11px] ${risk.kill_switch ? "text-neg" : "text-pos"}`}>
+                  {risk.kill_switch ? "● kill switch on" : "● trading allowed"}
+                </a>
+              )
+            }
+          >
+            {recs.length === 0 ? (
+              <p className="text-xs text-muted">
+                Runs every weekday at 16:30 New York time. The first result appears after your first
+                trading day: our journal&rsquo;s P&amp;L vs. Alpaca&rsquo;s, 0.5% tolerance.
+              </p>
+            ) : (
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="text-[11px] text-axis text-left">
+                    <th className="font-normal">Day</th>
+                    <th className="font-normal text-right">Journal</th>
+                    <th className="font-normal text-right">Broker</th>
+                    <th className="font-normal text-right">Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {recs.slice(0, 7).map((r: any) => (
+                    <tr key={r.day} className="border-t border-border" title={(r.problems || []).join("\n")}>
+                      <td className="py-1 font-mono text-xs">{r.day}</td>
+                      <td className="text-right">{money(r.journal_pnl)}</td>
+                      <td className="text-right">{money(r.broker_pnl)}</td>
+                      <td className={`text-right text-xs ${r.status === "ok" ? "text-pos" : "text-neg"}`}>
+                        {r.status === "ok" ? "✓ ok" : `✗ ${r.status}`}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
           </Card>
         </Reveal>
         <Reveal delay={120}>

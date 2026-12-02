@@ -6,12 +6,12 @@ import { useHasMouse, usePrefersReducedMotion } from "@/components/hooks";
 import type { LandingData } from "./types";
 
 const GATES = [
-  "Max loss per trade",
-  "Single-name concentration",
-  "Portfolio delta",
-  "Daily drawdown breaker",
-  "Open interest floor",
-  "Bid-ask spread ceiling",
+  "Kill switch",
+  "Daily loss limit",
+  "Position size cap",
+  "Portfolio exposure cap",
+  "Open position count",
+  "Available cash",
 ];
 
 const H = 340;
@@ -226,16 +226,17 @@ export function Gates({ data }: { data: LandingData }) {
         <p className="k-body">
           Every candidate passes a deterministic screen before it reaches the
           broker. A gate can shrink a position or veto it outright.{" "}
-          <strong>No gate can enlarge one.</strong> The model proposes; the code
-          disposes.
+          <strong>No gate can enlarge one.</strong> Breach the daily loss limit
+          and the kill switch trips on its own; only you can turn it back off.
+          The model proposes; the code disposes.
         </p>
       </Reveal>
 
       <Reveal delay={120} style={{ marginTop: 24 }}>
         <p className="k-sr">
-          Six horizontal wires, one per risk gate: max loss per trade,
-          single-name concentration, portfolio delta, daily drawdown breaker,
-          open interest floor, and bid-ask spread ceiling.
+          Six horizontal wires, one per risk gate: kill switch, daily loss
+          limit, position size cap, portfolio exposure cap, open position count,
+          and available cash.
         </p>
         <Wires />
       </Reveal>
@@ -273,7 +274,7 @@ export function Gates({ data }: { data: LandingData }) {
         <Reveal delay={80}>
           <EmptyNote>
             Real gate rejections — timestamp, underlying, strategy, the gate that
-            fired and why — appear here once the agent&rsquo;s journal is connected.
+            fired and why — appear here once the showcase account&rsquo;s journal is connected.
             The dashboard shows current gate activity.
           </EmptyNote>
         </Reveal>

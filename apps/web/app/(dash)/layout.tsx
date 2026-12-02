@@ -7,9 +7,9 @@ import { Reticle } from "@/components/Reticle";
 
 const NAV = [
   { href: "/dashboard", label: "Overview" },
+  { href: "/risk", label: "Risk" },
+  { href: "/trades", label: "Journal" },
   { href: "/positions", label: "Positions" },
-  { href: "/trades", label: "Trades" },
-  { href: "/strategies", label: "Strategies" },
   { href: "/settings", label: "Settings" },
 ];
 
@@ -46,7 +46,7 @@ export default function DashLayout({ children }: { children: React.ReactNode }) 
           href="/"
           className="flex items-center gap-2 text-sm font-semibold tracking-[0.22em] mb-5"
         >
-          <span className="text-accent">◆</span> KESTREL
+          <span className="text-accent">◆</span> ALGOVECT
         </a>
         {NAV.map((n) => (
           <Link
@@ -62,7 +62,8 @@ export default function DashLayout({ children }: { children: React.ReactNode }) 
             {n.label}
           </Link>
         ))}
-        <div className="mt-auto text-xs text-axis pt-4 break-all">{email}</div>
+        <div className="mt-auto text-[10px] uppercase tracking-[0.14em] text-accent/80 pt-4">Paper trading</div>
+        <div className="text-xs text-axis break-all">{email}</div>
         <button
           className="text-xs text-muted hover:text-fg underline text-left"
           onClick={async () => {

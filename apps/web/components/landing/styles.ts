@@ -1,12 +1,10 @@
-// Kestrel landing — page *layout* CSS, scoped under `.kestrel`. Colour tokens
+// Algovect landing — page *layout* CSS, scoped under `.kestrel`. Colour tokens
 // are shared with the dashboard via tailwind.config.ts; the reusable motion
 // rules (reticle, scroll-reveal, cursor-light) now live in app/globals.css so
 // components/Reticle + components/Reveal work on every page.
 
-export const GITHUB_URL = "https://github.com/utkubuzol/alpaca-options-agent";
-export const DEMO_URL = GITHUB_URL;
-export const CONTACT_EMAIL = "hello@kestrel.trading";
-export const CONTACT_URL = `mailto:${CONTACT_EMAIL}?subject=Kestrel%20access`;
+export const CONTACT_EMAIL = "hello@algovect.com";
+export const CONTACT_URL = `mailto:${CONTACT_EMAIL}?subject=Algovect%20access`;
 export const MEMBERSHIP_URL = "/login"; // membership == an account for now
 
 export const KESTREL_CSS = `

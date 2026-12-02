@@ -50,8 +50,8 @@ export default function LoginPage() {
   return (
     <div className="min-h-screen grid place-items-center p-6">
       <form onSubmit={submit} className="card p-6 w-full max-w-sm space-y-4">
-        <a href="/" className="text-xs opacity-60 hover:opacity-100">← Kestrel</a>
-        <h1 className="text-lg font-semibold">Kestrel</h1>
+        <a href="/" className="text-xs opacity-60 hover:opacity-100">← Algovect</a>
+        <h1 className="text-lg font-semibold">Algovect</h1>
         <p className="text-xs opacity-60">
           {mode === "signin" ? "Sign in to your dashboard" : "Create an account"}
         </p>
