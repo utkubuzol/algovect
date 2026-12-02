@@ -10,8 +10,8 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "Kestrel — options agent",
-  description: "Autonomous premium-selling options agent — monitor trades, PnL, and strategies",
+  title: "Algovect — verifiable algorithmic trading",
+  description: "Paper trading with a deterministic risk engine and daily broker reconciliation",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

@@ -4,7 +4,7 @@ import { useHasMouse, usePrefersReducedMotion } from "./hooks";
 
 type Box = { x: number; y: number; w: number; h: number };
 
-// The kestrel's fixed gaze: a cyan corner-bracket frame that free-follows the
+// The fixed gaze: a cyan corner-bracket frame that free-follows the
 // cursor with lag and snaps to elements marked [data-reticle]. Driven entirely
 // by rAF + refs; React state is never touched per frame.
 export function Reticle() {

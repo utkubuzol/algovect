@@ -74,7 +74,7 @@ export function Hero() {
   }, [hasMouse, reduced]);
 
   return (
-    <section className="k-hero" id="top" ref={heroRef as any} aria-label="Kestrel">
+    <section className="k-hero" id="top" ref={heroRef as any} aria-label="Algovect">
       <div ref={mediaRef} className="k-hero__media-wrap" style={{ position: "absolute", inset: 0, zIndex: 0 }}>
         <HeroMedia src="/hero-hourglass.jpg" />
       </div>
@@ -82,15 +82,15 @@ export function Hero() {
       <div ref={lightRef} className="k-hero__light" />
       <div className="k-hero__inner">
         <div ref={copyRef} className="k-hero__copy">
-          <p className="k-eyebrow">Autonomous options income</p>
+          <p className="k-eyebrow">Verifiable algorithmic trading</p>
           <h1 className="k-h1">
-            Waits.<br />Then commits.
+            Prove it.<br />Then trade it.
           </h1>
           <p className="k-hero__sub">
-            Kestrel is a fully automated options-income service. It sells
-            defined-risk premium only when implied volatility is priced rich, and
-            records expected-versus-realized fill on every trade — so the track
-            record is measured, not marketed.
+            Algovect turns your strategy — a TradingView alert, a rule, or a plain
+            English idea — into orders that pass a deterministic risk engine, run
+            on your own Alpaca paper account, and get reconciled against the
+            broker every day. The track record is measured, not marketed.
           </p>
           <div className="k-hero__ctas">
             <Cta href="/login" variant="primary" dataReticle>Get access</Cta>

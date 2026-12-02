@@ -7,11 +7,13 @@ import { Card, Btn } from "@/components/ui";
 import { Reveal } from "@/components/Reveal";
 import { PageHeader } from "@/components/PageHeader";
 
-const KINDS = ["", "fill", "risk_decision", "candidate", "scan", "error", "note"];
+const KINDS = ["", "order_fill", "order_risk", "fill", "risk_decision", "candidate", "scan", "error", "note"];
 
 function KindBadge({ kind }: { kind: string }) {
   const map: Record<string, string> = {
     fill: "bg-emerald-500/20 text-emerald-300",
+    order_fill: "bg-emerald-500/20 text-emerald-300",
+    order_risk: "bg-amber-500/20 text-amber-300",
     error: "bg-rose-500/20 text-rose-300",
     risk_decision: "bg-amber-500/20 text-amber-300",
     candidate: "bg-sky-500/20 text-sky-300",
@@ -58,7 +60,7 @@ export default function TradesPage() {
 
   return (
     <div className="space-y-4">
-      <PageHeader title="Trades" />
+      <PageHeader title="Journal" />
       <div className="flex items-center gap-3 flex-wrap">
         <select value={kind} onChange={(e) => setKind(e.target.value)}>
           {KINDS.map((k) => (
@@ -68,7 +70,7 @@ export default function TradesPage() {
           ))}
         </select>
         <input
-          placeholder="underlying"
+          placeholder="symbol"
           value={underlying}
           onChange={(e) => setUnderlying(e.target.value.toUpperCase())}
           className="w-32"
@@ -103,7 +105,7 @@ export default function TradesPage() {
             </div>
           ))}
           {events.length === 0 && (
-            <div className="py-4 text-xs text-muted">No events yet. Run a strategy scan.</div>
+            <div className="py-4 text-xs text-muted">No events yet. Every risk decision and fill will appear here.</div>
           )}
         </div>
       </Card></Reveal>
@@ -113,6 +115,12 @@ export default function TradesPage() {
 
 function summarize(e: any): string {
   const p = e.payload || {};
+  if (e.kind === "order_fill") {
+    const slip = p.expected_price ? ((p.price - p.expected_price) / p.expected_price) * 1e4 : null;
+    return `${p.side} ${p.qty} @ ${p.price} · expected ${p.expected_price ?? "?"}${slip != null ? ` · ${slip.toFixed(1)} bps` : ""}`;
+  }
+  if (e.kind === "order_risk")
+    return `${p.approved ? `approved ${p.qty}` : "blocked"}${(p.reasons || []).length ? " · " + p.reasons.join("; ") : ""}`;
   if (e.kind === "fill") {
     const f = p.fill || p;
     return `${f.filled ? "filled" : "not filled"} · exp ${f.expected_credit ?? "?"} / real ${f.realized_credit ?? "?"}`;

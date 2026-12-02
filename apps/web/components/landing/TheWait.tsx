@@ -32,7 +32,7 @@ function IvTooltip({ active, payload, live }: any) {
   return (
     <div className="k-tooltip">
       <div className="k-tooltip__row">
-        <span className="k-tooltip__k">IV rank</span>
+        <span className="k-tooltip__k">Signal</span>
         <span>{v.toFixed(2)}</span>
       </div>
     </div>
@@ -48,27 +48,27 @@ export function TheWait({ data }: { data: LandingData }) {
   return (
     <section className="k-section" id="how-it-works" aria-labelledby="wait-h">
       <Reveal>
-        <p className="k-eyebrow">01 / The wait</p>
-        <h2 className="k-h2" id="wait-h">Most days it does nothing.</h2>
+        <p className="k-eyebrow">01 / The signal</p>
+        <h2 className="k-h2" id="wait-h">Most signals never become orders.</h2>
       </Reveal>
       <Reveal delay={80}>
         <p className="k-body">
-          A kestrel holds still in mid-air because hovering costs it energy.
-          Patience is a position — it is priced, and it is paid for.
+          Strategies are cheap to write and expensive to trust. Algovect treats
+          every signal as a proposal, not an order.
         </p>
         <p className="k-body">
-          Kestrel scans every optionable name in its universe on a schedule and
-          stays out until implied volatility is rich against that name&rsquo;s own
-          recent history. <strong>No signal, no trade</strong>, and the reason is
-          written to the journal either way.
+          Signals arrive from TradingView webhooks, rule-based strategies or the
+          AI strategy builder. Each one is checked against its threshold, and only
+          the strong ones move forward. <strong>No edge, no trade</strong>, and
+          the reason is written to the journal either way.
         </p>
       </Reveal>
 
       <Reveal delay={140} className="k-chart-frame" style={{ marginTop: 40 }} data-reticle>
         <p className="k-sr">
           {live
-            ? `Chart: ${rows.length} daily implied-volatility-rank readings between 0 and 1. Bars at or above the entry threshold are highlighted in cyan; the rest are dormant days.`
-            : "Illustrative diagram: a strip of daily implied-volatility-rank bars, most below an entry threshold line (dormant days), a few above it. Shape only — not live figures."}
+            ? `Chart: ${rows.length} daily signal-strength readings between 0 and 1. Bars at or above the entry threshold are highlighted in cyan; the rest are dormant days.`
+            : "Illustrative diagram: a strip of daily signal-strength bars, most below an entry threshold line (dormant days), a few above it. Shape only — not live figures."}
         </p>
         <div className="k-chart" style={{ height: 180 }} aria-hidden="true">
           <ResponsiveContainer width="100%" height="100%">

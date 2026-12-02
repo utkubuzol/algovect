@@ -42,7 +42,7 @@ export function Proof({ data }: { data: LandingData }) {
     <section className="k-section" id="proof" aria-labelledby="proof-h">
       <Reveal>
         <p className="k-eyebrow">04 / Track record</p>
-        <h2 className="k-h2" id="proof-h">The backtest and the live book run the same code.</h2>
+        <h2 className="k-h2" id="proof-h">Reconciled with your broker. Every day.</h2>
       </Reveal>
       <Reveal delay={80}>
         <p className="k-body">
@@ -50,12 +50,12 @@ export function Proof({ data }: { data: LandingData }) {
           backtest that never paid for what it traded?
         </p>
         <p className="k-body">
-          Nothing fills at the mid. Kestrel prices every order as a marketable
-          limit, submits it, and records{" "}
-          <strong>expected credit against realized credit</strong> — on every
-          trade, with no exceptions and no smoothing. The same candidate
-          generator, the same risk screen, and the same cost model drive both the
-          backtest and the live paper agent.
+          Algovect records{" "}
+          <strong>expected price against realized fill</strong> on every trade,
+          and every evening rebuilds the day&rsquo;s P&amp;L from its own journal
+          and compares it with the broker&rsquo;s. A gap over 0.5% raises an
+          alarm instead of being smoothed away. The same strategy code and cost
+          model drive both the backtest and the paper account.
         </p>
       </Reveal>
 
