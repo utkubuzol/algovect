@@ -29,7 +29,8 @@ jobs:
           ruff check algovect tests/algovect
           apps/api/app/risk_store.py apps/api/app/router_journal.py
           apps/api/app/reconcile_job.py apps/api/app/routers/risk.py
-          apps/api/tests/test_risk_and_reconcile.py
+          apps/api/tests/test_risk_and_reconcile.py apps/api/app/algovect_cycle.py
+          apps/api/tests/test_algovect_cycle.py
       - name: Lint (whole repo, errors only)
         run: ruff check . --select F --ignore F401
       - name: Core tests

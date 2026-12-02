@@ -7,13 +7,14 @@ import { Card, Btn } from "@/components/ui";
 import { Reveal } from "@/components/Reveal";
 import { PageHeader } from "@/components/PageHeader";
 
-const KINDS = ["", "order_fill", "order_risk", "fill", "risk_decision", "candidate", "scan", "error", "note"];
+const KINDS = ["", "signal", "order_fill", "order_risk", "fill", "risk_decision", "candidate", "scan", "error", "note"];
 
 function KindBadge({ kind }: { kind: string }) {
   const map: Record<string, string> = {
     fill: "bg-emerald-500/20 text-emerald-300",
     order_fill: "bg-emerald-500/20 text-emerald-300",
     order_risk: "bg-amber-500/20 text-amber-300",
+    signal: "bg-sky-500/20 text-sky-300",
     error: "bg-rose-500/20 text-rose-300",
     risk_decision: "bg-amber-500/20 text-amber-300",
     candidate: "bg-sky-500/20 text-sky-300",
@@ -119,6 +120,8 @@ function summarize(e: any): string {
     const slip = p.expected_price ? ((p.price - p.expected_price) / p.expected_price) * 1e4 : null;
     return `${p.side} ${p.qty} @ ${p.price} · expected ${p.expected_price ?? "?"}${slip != null ? ` · ${slip.toFixed(1)} bps` : ""}`;
   }
+  if (e.kind === "signal")
+    return `${p.signal ?? "—"} → ${p.action}${p.detail ? ` (${p.detail})` : ""}${p.approved === false ? " · blocked" : ""}`;
   if (e.kind === "order_risk")
     return `${p.approved ? `approved ${p.qty}` : "blocked"}${(p.reasons || []).length ? " · " + p.reasons.join("; ") : ""}`;
   if (e.kind === "fill") {

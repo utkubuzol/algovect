@@ -45,6 +45,14 @@ def format_trade_event(event: Dict) -> str:
     underlying = event.get("underlying") or event.get("payload", {}).get("underlying") or "?"
     p = event.get("payload") or {}
 
+    if kind == "order_fill":
+        slip = ""
+        if p.get("expected_price"):
+            bps = (float(p["price"]) - float(p["expected_price"])) / float(p["expected_price"]) * 1e4
+            slip = f" · slippage {bps:+.1f} bps"
+        return (f"<b>✅ {str(p.get('side', '?')).upper()} {p.get('qty')} {underlying}</b>\n"
+                f"Fill {_fmt_money(p.get('price'))}{slip}\nPaper account · Algovect")
+
     if kind == "fill":
         f = p.get("fill", p)
         legs = f.get("candidate", {}).get("legs") or p.get("legs") or []
@@ -168,7 +176,8 @@ class Notifier:
             return []
         kind = event.get("kind", "event")
         allowed = ns.get("event_kinds") or ["fill", "error"]
-        if kind not in allowed:
+        # Engine fills follow the user's "fill" preference.
+        if kind not in allowed and not (kind == "order_fill" and "fill" in allowed):
             return []
 
         channels_cfg = ns.get("channels") or {}

@@ -13,6 +13,11 @@ from enum import Enum
 from typing import FrozenSet, List, Optional, Protocol, runtime_checkable
 
 
+def norm_symbol(symbol: str) -> str:
+    """Alpaca names crypto 'BTC/USD' on orders but 'BTCUSD' on positions."""
+    return symbol.replace("/", "").upper()
+
+
 class PaperOnlyError(RuntimeError):
     """Raised when something tries to build an adapter against a live account."""
 
@@ -122,6 +127,9 @@ class Broker(Protocol):
     def get_positions(self) -> List[Position]: ...
 
     def get_latest_price(self, symbol: str, asset_class: AssetClass) -> float: ...
+
+    def get_closes(self, symbol: str, asset_class: AssetClass, limit: int,
+                   timeframe: str = "1Hour") -> List[float]: ...
 
     def submit_order(self, order: OrderRequest) -> OrderResult: ...
 

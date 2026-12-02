@@ -21,10 +21,13 @@ from dataclasses import asdict, dataclass, field
 from datetime import date
 from typing import Dict, Iterable, List, Mapping, Optional
 
-from algovect.broker.base import DailyEquity, Position
+from algovect.broker.base import DailyEquity, Position, norm_symbol
 
 DEFAULT_TOLERANCE_PCT = 0.005
 QTY_EPS = 1e-6
+# Alpaca takes crypto fees in the coin itself, so a 0.01 BTC buy can leave
+# 0.009975 BTC. Quantities within this relative gap count as equal.
+QTY_REL_TOL = 0.005
 
 
 @dataclass
@@ -51,7 +54,8 @@ def _qty_by_symbol(fills: Iterable[Mapping]) -> Dict[str, float]:
     out: Dict[str, float] = {}
     for f in fills:
         sign = 1.0 if f["side"] == "buy" else -1.0
-        out[f["symbol"]] = out.get(f["symbol"], 0.0) + sign * float(f["qty"])
+        sym = norm_symbol(f["symbol"])
+        out[sym] = out.get(sym, 0.0) + sign * float(f["qty"])
     return out
 
 
@@ -60,17 +64,20 @@ def journal_day_pnl(prior_fills: Iterable[Mapping], day_fills: Iterable[Mapping]
                     ) -> tuple[float, Dict[str, float], List[str]]:
     """Returns (pnl, end_qty_by_symbol, problems)."""
     day_fills = list(day_fills)
+    start_marks = {norm_symbol(k): v for k, v in start_marks.items()}
+    end_marks = {norm_symbol(k): v for k, v in end_marks.items()}
     start_qty = _qty_by_symbol(prior_fills)
     end_qty = dict(start_qty)
     cash = 0.0
     for f in day_fills:
         q, px, fee = float(f["qty"]), float(f["price"]), float(f.get("fee") or 0.0)
+        sym = norm_symbol(f["symbol"])
         if f["side"] == "buy":
             cash -= q * px + fee
-            end_qty[f["symbol"]] = end_qty.get(f["symbol"], 0.0) + q
+            end_qty[sym] = end_qty.get(sym, 0.0) + q
         else:
             cash += q * px - fee
-            end_qty[f["symbol"]] = end_qty.get(f["symbol"], 0.0) - q
+            end_qty[sym] = end_qty.get(sym, 0.0) - q
 
     problems: List[str] = []
     holdings_change = 0.0
@@ -94,16 +101,17 @@ def reconcile_day(day: date, prior_fills: Iterable[Mapping], day_fills: Iterable
                   start_marks: Mapping[str, float], broker_positions: List[Position],
                   broker_day: DailyEquity, tolerance_pct: float = DEFAULT_TOLERANCE_PCT,
                   end_marks: Optional[Mapping[str, float]] = None) -> ReconciliationResult:
-    marks = dict(end_marks or {})
+    marks = {norm_symbol(k): v for k, v in (end_marks or {}).items()}
     for p in broker_positions:
-        marks.setdefault(p.symbol, p.current_price)
+        marks.setdefault(norm_symbol(p.symbol), p.current_price)
 
     pnl, jq, problems = journal_day_pnl(prior_fills, day_fills, start_marks, marks)
 
-    bq = {p.symbol: p.qty for p in broker_positions if abs(p.qty) > QTY_EPS}
+    bq = {norm_symbol(p.symbol): p.qty for p in broker_positions if abs(p.qty) > QTY_EPS}
     qty_mismatch = False
     for sym in sorted(set(jq) | set(bq)):
-        if abs(jq.get(sym, 0.0) - bq.get(sym, 0.0)) > QTY_EPS:
+        a, b = jq.get(sym, 0.0), bq.get(sym, 0.0)
+        if abs(a - b) > max(QTY_EPS, QTY_REL_TOL * max(abs(a), abs(b))):
             qty_mismatch = True
             problems.append(f"qty mismatch {sym}: journal {jq.get(sym, 0.0)} vs broker {bq.get(sym, 0.0)}")
 

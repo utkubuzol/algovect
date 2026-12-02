@@ -25,6 +25,12 @@ from algovect.broker.base import (
 
 NY = ZoneInfo("America/New_York")
 
+_TIMEFRAMES = {
+    "15Min": ("Minute", 15, timedelta(minutes=15)),
+    "1Hour": ("Hour", 1, timedelta(hours=1)),
+    "1Day": ("Day", 1, timedelta(days=1)),
+}
+
 CAPABILITIES = BrokerCapabilities(
     name="alpaca-paper",
     asset_classes=frozenset({AssetClass.US_EQUITY, AssetClass.CRYPTO}),
@@ -124,6 +130,39 @@ class AlpacaPaperAdapter:
             res = self._stock_data.get_stock_latest_trade(
                 StockLatestTradeRequest(symbol_or_symbols=symbol))
         return _f(res[symbol].price)
+
+    def get_closes(self, symbol: str, asset_class: AssetClass, limit: int,
+                   timeframe: str = "1Hour") -> List[float]:
+        """Closes of *completed* bars only, oldest first (no look-ahead from a
+        bar that is still forming)."""
+        from alpaca.data.timeframe import TimeFrame, TimeFrameUnit
+
+        unit, amount, step = _TIMEFRAMES[timeframe]
+        tf = TimeFrame(amount, getattr(TimeFrameUnit, unit))
+        now = datetime.now(tz=NY)
+        # Over-fetch: equities skip nights and weekends.
+        span = step * limit * (1 if asset_class is AssetClass.CRYPTO else 4) + timedelta(days=5)
+        kwargs = dict(symbol_or_symbols=symbol, timeframe=tf, start=now - span)
+        if asset_class is AssetClass.CRYPTO:
+            from alpaca.data.requests import CryptoBarsRequest
+
+            if self._crypto_data is None:
+                from alpaca.data.historical.crypto import CryptoHistoricalDataClient
+
+                self._crypto_data = CryptoHistoricalDataClient(self._api_key, self._secret_key)
+            bars = self._crypto_data.get_crypto_bars(CryptoBarsRequest(**kwargs))
+        else:
+            from alpaca.data.enums import DataFeed
+            from alpaca.data.requests import StockBarsRequest
+
+            if self._stock_data is None:
+                from alpaca.data.historical.stock import StockHistoricalDataClient
+
+                self._stock_data = StockHistoricalDataClient(self._api_key, self._secret_key)
+            bars = self._stock_data.get_stock_bars(StockBarsRequest(feed=DataFeed.IEX, **kwargs))
+        rows = bars.data.get(symbol, []) if hasattr(bars, "data") else bars[symbol]
+        done = [b for b in rows if b.timestamp + step <= now]
+        return [_f(b.close) for b in done][-limit:]
 
     def is_market_open(self, asset_class: AssetClass) -> bool:
         if asset_class in self.capabilities.trades_24_7:

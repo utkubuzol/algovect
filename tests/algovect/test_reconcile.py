@@ -48,3 +48,11 @@ def test_reconcile_incomplete_without_start_mark():
     r = reconcile_day(D, [f("AAPL", "buy", 10, 90)], [], {}, [pos("AAPL", 10, 100)],
                       DailyEquity(D, 100_000, 100_000, 0.0))
     assert r.status == "incomplete" and not r.ok
+
+
+def test_reconcile_matches_crypto_symbols_and_tolerates_fee_in_coin():
+    from algovect.broker.base import AssetClass
+    r = reconcile_day(D, [], [f("BTC/USD", "buy", 0.01, 90_000)], {},
+                      [pos("BTCUSD", 0.009975, 90_000, AssetClass.CRYPTO)],
+                      DailyEquity(D, 100_000, 99_997.75, -2.25))
+    assert r.status == "ok", r.problems

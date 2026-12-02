@@ -29,6 +29,11 @@ def run_strategy_cycle(user_id: str, strategy: Dict, creds: Dict, mode: str) -> 
     Returns {run_id, status, results}. Raises on hard failure after marking
     the run 'error'.
     """
+    from app.algovect_cycle import is_algovect_strategy, run_algovect_cycle
+
+    if is_algovect_strategy(strategy):
+        return run_algovect_cycle(user_id, strategy, creds, mode)
+
     dry_run = mode != "trade"
     run = supa_sync.insert("runs", {
         "user_id": user_id,
