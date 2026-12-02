@@ -1,0 +1,68 @@
+# DigitalOcean App Platform spec: FastAPI API + scheduler worker.
+#   doctl apps create --spec .do/app.yaml          (first time)
+#   doctl apps update <APP_ID> --spec .do/app.yaml (later)
+# Secrets are declared here WITHOUT values. Enter them in the DigitalOcean
+# dashboard (App > Settings > App-Level Environment Variables, "Encrypt").
+name: algovect
+region: nyc            # close to Alpaca's servers (US East)
+
+envs:
+  - key: SUPABASE_URL
+    scope: RUN_TIME
+    value: https://vcfveqjvsuhgfgtkpkhw.supabase.co
+  - key: SUPABASE_SERVICE_ROLE_KEY
+    scope: RUN_TIME
+    type: SECRET
+  - key: SUPABASE_JWT_SECRET       # only if the project still uses legacy HS256
+    scope: RUN_TIME
+    type: SECRET
+  - key: APP_SECRET_KEY            # Fernet key for broker keys at rest
+    scope: RUN_TIME
+    type: SECRET
+  - key: TELEGRAM_BOT_TOKEN
+    scope: RUN_TIME
+    type: SECRET
+  - key: FRONTEND_ORIGINS
+    scope: RUN_TIME
+    value: http://localhost:3000   # add the Vercel / algovect.com origin here
+  - key: SHOWCASE_USER_ID
+    scope: RUN_TIME
+    value: ""
+
+services:
+  - name: api
+    github:
+      repo: utkubuzol/algovect
+      branch: main
+      deploy_on_push: true
+    source_dir: /
+    dockerfile_path: apps/api/Dockerfile
+    http_port: 8000
+    instance_size_slug: apps-s-1vcpu-1gb
+    instance_count: 1
+    health_check:
+      http_path: /health
+      initial_delay_seconds: 10
+
+workers:
+  - name: worker
+    github:
+      repo: utkubuzol/algovect
+      branch: main
+      deploy_on_push: true
+    source_dir: /
+    dockerfile_path: apps/api/Dockerfile.worker
+    instance_size_slug: apps-s-1vcpu-1gb
+    instance_count: 1   # keep at 1: the scheduler is not safe to run twice
+
+ingress:
+  rules:
+    - component:
+        name: api
+      match:
+        path:
+          prefix: /
+
+alerts:
+  - rule: DEPLOYMENT_FAILED
+  - rule: DOMAIN_FAILED
