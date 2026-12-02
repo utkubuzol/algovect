@@ -1,0 +1,23 @@
+__pycache__/
+*.pyc
+.venv/
+.env
+.env.*
+!.env.example
+!.env.local.example
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+logs/*
+!logs/.gitkeep
+
+# API
+apps/api/.env
+apps/api/logs/
+
+# Web
+apps/web/.env.local
+apps/web/node_modules/
+apps/web/.next/
+apps/web/next-env.d.ts
+apps/web/.vercel

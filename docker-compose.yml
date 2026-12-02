@@ -1,0 +1,23 @@
+# Local full stack. Supabase is the hosted project (alpaca-options-saas).
+#   cp apps/api/.env.example apps/api/.env   # fill in secrets locally, never commit
+#   docker compose up --build
+services:
+  api:
+    build: { context: ., dockerfile: apps/api/Dockerfile }
+    ports: ["8000:8000"]
+    env_file: [apps/api/.env]
+
+  worker:
+    build: { context: ., dockerfile: apps/api/Dockerfile.worker }
+    env_file: [apps/api/.env]
+    depends_on: [api]
+
+  web:
+    build:
+      context: apps/web
+      args:
+        NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL}
+        NEXT_PUBLIC_SUPABASE_ANON_KEY: ${NEXT_PUBLIC_SUPABASE_ANON_KEY}
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000}
+    ports: ["3000:3000"]
+    depends_on: [api]

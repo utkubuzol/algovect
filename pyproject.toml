@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "algovect"
+version = "0.1.0"
+description = "Algovect AI: paper trading with verifiable performance and a deterministic risk engine."
+requires-python = ">=3.11"
+
+[project.scripts]
+agent = "alpaca_options_agent.agent.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["algovect*", "alpaca_options_agent*"]
+
+[tool.pytest.ini_options]
+# Root suite: core packages. The API has its own suite:
+#   cd apps/api && PYTHONPATH=. pytest
+testpaths = ["tests"]
+norecursedirs = ["apps", ".venv", "logs", "node_modules"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+extend-exclude = ["apps/web"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I"]
+ignore = ["E501"]
