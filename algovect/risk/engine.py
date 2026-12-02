@@ -22,7 +22,7 @@ import threading
 from dataclasses import dataclass, field
 from typing import Dict, List, Optional
 
-from algovect.broker.base import AccountState, AssetClass, OrderRequest, OrderSide, Position
+from algovect.broker.base import AccountState, AssetClass, OrderRequest, OrderSide, Position, norm_symbol
 
 
 @dataclass(frozen=True)
@@ -103,8 +103,8 @@ class RiskEngine:
         if price <= 0:
             return RiskDecision(False, 0.0, ["no valid price; refusing to size"])
 
-        held = {p.symbol: p for p in positions}
-        current = held.get(order.symbol)
+        held = {norm_symbol(p.symbol): p for p in positions}
+        current = held.get(norm_symbol(order.symbol))
         reducing = (order.side is OrderSide.SELL and current is not None and current.qty > 0)
 
         if reducing:

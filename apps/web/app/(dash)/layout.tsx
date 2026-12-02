@@ -8,6 +8,7 @@ import { Logo } from "@/components/landing/Logo";
 
 const NAV = [
   { href: "/dashboard", label: "Overview" },
+  { href: "/strategies", label: "Strategies" },
   { href: "/risk", label: "Risk" },
   { href: "/trades", label: "Journal" },
   { href: "/positions", label: "Positions" },

@@ -17,6 +17,7 @@ from alpaca_options_agent.broker.client import AlpacaBroker
 
 from app import supa_sync
 from app.crypto import decrypt
+from app.algovect_cycle import is_algovect_strategy
 from app.cycle import run_strategy_cycle
 from app.reconcile_job import run_daily as run_reconciliation
 
@@ -66,13 +67,17 @@ def tick() -> None:
         if not creds:
             logger.warning("strategy %s enabled but user has no broker creds", sid)
             continue
-        try:
-            clock = AlpacaBroker(
-                api_key=creds["api_key"], secret_key=creds["secret_key"], paper=True
-            ).get_clock()
-        except Exception:  # noqa: BLE001
-            logger.exception("clock check failed for strategy %s", sid)
-            continue
+        if is_algovect_strategy(s):
+            # The runner checks market hours per symbol: crypto trades 24/7.
+            clock = {"is_open": True}
+        else:
+            try:
+                clock = AlpacaBroker(
+                    api_key=creds["api_key"], secret_key=creds["secret_key"], paper=True
+                ).get_clock()
+            except Exception:  # noqa: BLE001
+                logger.exception("clock check failed for strategy %s", sid)
+                continue
         if not clock.get("is_open"):
             continue
 

@@ -6,7 +6,11 @@ from typing import Dict, List, Optional
 
 from pydantic import BaseModel, Field, field_validator
 
-STRATEGY_SLUGS = {"csp", "covered_call", "credit_spread", "iron_condor"}
+OPTION_SLUGS = {"csp", "covered_call", "credit_spread", "iron_condor"}
+# Algovect engine strategies (US equities + crypto through the risk engine).
+ALGOVECT_SLUGS = {"sma_cross"}
+STRATEGY_SLUGS = OPTION_SLUGS | ALGOVECT_SLUGS
+TIMEFRAMES = {"15Min", "1Hour", "1Day"}
 
 
 class BrokerCredentialsIn(BaseModel):
@@ -32,6 +36,18 @@ class StrategyParamsIn(BaseModel):
     iv_rank_entry_threshold: Optional[float] = Field(default=None, ge=0.0, le=1.0)
     spread_width_pct_of_spot: Optional[float] = Field(default=None, ge=0.005, le=0.2)
     min_credit_to_width_ratio: Optional[float] = Field(default=None, ge=0.05, le=0.9)
+    # sma_cross
+    sma_fast: Optional[int] = Field(default=None, ge=1, le=200)
+    sma_slow: Optional[int] = Field(default=None, ge=2, le=400)
+    order_pct: Optional[float] = Field(default=None, gt=0.0, le=0.25)
+    timeframe: Optional[str] = None
+
+    @field_validator("timeframe")
+    @classmethod
+    def _tf(cls, v: Optional[str]) -> Optional[str]:
+        if v is not None and v not in TIMEFRAMES:
+            raise ValueError(f"timeframe must be one of {sorted(TIMEFRAMES)}")
+        return v
 
 
 class StrategyRiskIn(BaseModel):
@@ -48,7 +64,7 @@ class StrategyIn(BaseModel):
     name: str = Field(min_length=1, max_length=80)
     enabled: bool = False
     universe: List[str] = Field(default_factory=list, max_length=40)
-    strategy_types: List[str] = Field(default_factory=lambda: sorted(STRATEGY_SLUGS))
+    strategy_types: List[str] = Field(default_factory=lambda: sorted(OPTION_SLUGS))
     params: StrategyParamsIn = Field(default_factory=StrategyParamsIn)
     risk: StrategyRiskIn = Field(default_factory=StrategyRiskIn)
     mode: str = "scan"
@@ -65,7 +81,9 @@ class StrategyIn(BaseModel):
         bad = set(v) - STRATEGY_SLUGS
         if bad:
             raise ValueError(f"unknown strategy_types: {sorted(bad)}")
-        return v or sorted(STRATEGY_SLUGS)
+        if set(v) & ALGOVECT_SLUGS and set(v) & OPTION_SLUGS:
+            raise ValueError("sma_cross cannot be combined with options strategies")
+        return v or sorted(OPTION_SLUGS)
 
     @field_validator("mode")
     @classmethod
@@ -97,7 +115,8 @@ class NotificationSettingsIn(BaseModel):
     @field_validator("event_kinds")
     @classmethod
     def _kinds(cls, v: List[str]) -> List[str]:
-        allowed = {"scan", "candidate", "risk_decision", "fill", "error", "note"}
+        allowed = {"scan", "candidate", "risk_decision", "fill", "error", "note",
+                   "signal", "order_risk", "order_fill"}
         bad = set(v) - allowed
         if bad:
             raise ValueError(f"unknown event_kinds: {sorted(bad)}")
