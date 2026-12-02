@@ -4,6 +4,7 @@ import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase-browser";
 import { Reticle } from "@/components/Reticle";
+import { Logo } from "@/components/landing/Logo";
 
 const NAV = [
   { href: "/dashboard", label: "Overview" },
@@ -46,7 +47,7 @@ export default function DashLayout({ children }: { children: React.ReactNode }) 
           href="/"
           className="flex items-center gap-2 text-sm font-semibold tracking-[0.22em] mb-5"
         >
-          <span className="text-accent">◆</span> ALGOVECT
+          <Logo size={20} /> ALGOVECT
         </a>
         {NAV.map((n) => (
           <Link

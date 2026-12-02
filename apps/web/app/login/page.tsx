@@ -2,6 +2,7 @@
 
 export const dynamic = "force-dynamic";
 import { useEffect, useState } from "react";
+import { Logo } from "@/components/landing/Logo";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase-browser";
 
@@ -51,7 +52,7 @@ export default function LoginPage() {
     <div className="min-h-screen grid place-items-center p-6">
       <form onSubmit={submit} className="card p-6 w-full max-w-sm space-y-4">
         <a href="/" className="text-xs opacity-60 hover:opacity-100">← Algovect</a>
-        <h1 className="text-lg font-semibold">Algovect</h1>
+        <h1 className="text-lg font-semibold flex items-center gap-2"><Logo size={24} /> Algovect</h1>
         <p className="text-xs opacity-60">
           {mode === "signin" ? "Sign in to your dashboard" : "Create an account"}
         </p>
